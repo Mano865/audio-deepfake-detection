@@ -1,81 +1,31 @@
-Audio DeepFake Detection using LMDC and STCA
+# Audio deepfake detection
 
-This project aims to detect spam (fake) audio messages using a combination of LMDC (Multi-Scale Dynamic Learning) for feature extraction 
-and STCA (Spectro-Temporal Cross Aggregation) for attention-based temporal modeling. The model processes audio data to classify whether 
-a voice message is real (Real voice) or fake (Fake voice).
+Compare authentic and synthetic speech with acoustic features, parallel convolutions, temporal attention and bidirectional LSTMs.
 
-Dataset :
+[Open the notebook](notebooks/audio_deepfake_detection.ipynb) · [Setup and workflow](docs/README.md) · [Evaluation](docs/evaluation.md) · [License](LICENSE)
 
-The dataset contains 54,000 labeled audio samples, divided as follows:
-27,000 real audio messages (labeled as 1, representing real voice)
-27,000 fake audio messages (labeled as 0, representing fake voice)
-Each audio file was preprocessed and transformed into relevant features for input into the model.
+## How it works
 
-Preprocessing :
+Librosa stacks 20 MFCCs with chroma, spectral statistics, zero-crossing rate, RMS and Tonnetz. Three convolution widths capture different time spans. Attention weights the merged frames before two bidirectional LSTMs summarize the sequence.
 
-Before feeding the data into the model, the following preprocessing steps were applied :
-Label Encoding : All labels (real/fake) were encoded using LabelEncoder to numerical format.
-Standardization : Features were standardized using StandardScaler to ensure equal weight and improve convergence.
+```mermaid
+flowchart TD
+    N0["Five-second audio at 22050 Hz"]
+    N0 --> N1["MFCC and spectral features"]
+    N1 --> N2["Conv1D kernels 3, 5 and 7"]
+    N2 --> N3["Temporal attention"]
+    N3 --> N4["Bidirectional LSTMs"]
+    N4 --> N5["Sigmoid output"]
+    classDef result fill:#123648,color:#e6f7ff,stroke:#39d0c3
+    class N5 result
+```
 
-Feature Extraction :
+## Start here
 
-Audio messages were converted into numerical representations using a set of extracted features. These include:
-MFCCs (Mel-Frequency Cepstral Coefficients)
-Spectrograms
-Chroma Features
-Zero-Crossing Rate
-Spectral Contrast
-These features help the model understand the structure and quality of the audio message.
+Place authorized WAV or MP3 examples in `training/real/` and `training/fake/` under the notebook directory. Both classes must contain readable clips.
 
-Model Architecture :
+From the repository root, follow the [environment instructions](docs/README.md) before running the notebook. Generate the feature and label arrays before loading them. Keep `scaler.pkl` and `mano.keras` together. Use `predict_audio` on a local example. The Gradio launch is optional.
 
-The model is composed of the following main blocks:
-1- LMDC (Local Multi-scale Dilated Convolutions)
-Three parallel Conv1D branches with kernel sizes (3, 5, 7).
-Each branch extracts features at different temporal resolutions.
-Max-pooling and dropout applied after convolution.
+## Reading the results
 
-2- STCA (Spectro-Temporal Cross Aggregation)
-An attention block that focuses dynamically on the most important time steps of the extracted features.
-Improves the model’s ability to interpret short-term dependencies in the audio signal.
-
-3- BiLSTM Layers
-Bidirectional LSTM layers capture sequential patterns and contextual information from both past and future time steps.
-
-4- Dense Layers
-
-Fully connected layers with dropout regularization reduce overfitting and produce the final classification.
-
-Libraries Used :
-
-numpy
-pandas
-matplotlib, seaborn
-sklearn
-tensorflow / keras
-librosa
-
-Training Configuration : 
-
-Optimizer: Adam with learning rate 0.001
-Loss Function: Binary Crossentropy
-Evaluation Metrics: Accuracy
-Validation Split: 20%
-Batch Size: 64
-Epochs: 4 (with EarlyStopping)
-
-Evaluation :
-After training, the model was evaluated on the test set using:
-Accuracy Score
-Classification Report (Precision, Recall, F1-score)
-Confusion Matrix
-The model achieved 99% accuracy, showing strong performance in identifying both real and fake audio.
-
-Conclusion :
-
-This project demonstrates an effective audio-based spam detection system using a custom deep learning architecture with LMDC and STCA.
-The integration of multi-scale convolutions, attention mechanisms, and LSTM layers provides a robust approach to classifying voice messages.
-
-
-Email: mohamedsaidelhosiny@gmail.com
-Created in 5/17/2025
+Scaling precedes splitting and the test portion is reused for validation. A score alone cannot establish authenticity. Check generalization across speakers and synthesis methods.
